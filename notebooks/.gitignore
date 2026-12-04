@@ -1,4 +1,4 @@
-# Kaggle data (to heavy for GitHub)
+# Kaggle data (too heavy for GitHub)
 *.parquet
 example_submission.csv
 
