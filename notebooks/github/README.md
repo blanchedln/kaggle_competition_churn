@@ -1,57 +1,55 @@
-# Churn prediction streaming audio
+# Churn prediction audio streaming
 
-Prédire, à la date de coupure du 20/11/2018, si un utilisateur va visiter la page
-« Cancellation Confirmation » dans les 10 jours suivants. Métrique : balanced accuracy.
+Predict, at the cutoff date of 2018-11-20, whether a user will visit the "Cancellation Confirmation" page within the following 10 days. Metric: balanced accuracy.
 
 ## Versions
 
-| Version | Dossier | Approche | Kaggle |
+| Version | Folder | Approach | Kaggle |
 |---|---|---|---|
-| V1 | `v1/` | Ensemble HistGradientBoosting + CatBoost + LogisticRegression, ~145 features, seuil réglé en validation temporelle | 0.697 |
-| V3 | `v3/` | LightGBM seul, 60 features sélectionnées, seuil 0.5, coupures quotidiennes + modèle de propension par événement | 0.70705 |
+| V1 | `v1/` | HistGradientBoosting + CatBoost + LogisticRegression ensemble, ~145 features, threshold tuned on time-based validation | 0.697 |
+| V3 | `v3/` | Single LightGBM, 60 selected features, 0.5 threshold, daily cutoffs + event-level propensity model | 0.70705 |
 
-## Données
+## Data
 
-Les fichiers Kaggle (`train.parquet`, `test.parquet`, `example_submission.csv`) ne sont pas
-dans le repo. Soit on les place à côté des scripts, soit on indique leur dossier :
+The Kaggle files (`train.parquet`, `test.parquet`, `example_submission.csv`) are not in the repo. To run our files, either put them next to the scripts, or point to their folder:
 
 ```bash
-export CHURN_DATA_DIR=/chemin/vers/les/donnees      # PowerShell : $env:CHURN_DATA_DIR="..."
+export CHURN_DATA_DIR=/path/to/data      # PowerShell: $env:CHURN_DATA_DIR="..."
 pip install -r requirements.txt
 ```
 
-## Lancer la V1
+## Running V1
 
 ```bash
 cd v1
-python build_features.py                                              # ~5 min
+python build_features.py                                                   # ~5 min
 python compare_models.py HistGradientBoosting CatBoost LogisticRegression   # ~5 min
-python train_final.py                                                 # -> output/submission.csv
+python train_final.py                                                      # -> output/submission.csv
 ```
 
-`python compare_models.py` sans argument compare les 11 modèles testés (plus long).
+Running `python compare_models.py` without arguments compares all 11 models tested (slower).
 
-## Lancer la V3
+## Running V3
 
 ```bash
 cd v3
-python build_features.py      # ~25 min (34 coupures quotidiennes)
+python build_features.py      # ~25 min (34 daily cutoffs)
 python event_propensity.py    # ~10 min
 python train_final.py         # -> output/submission.csv
 ```
 
-`user_cv.py` contient la validation de référence (autres utilisateurs, même date) ;
-`compare_models.py` la comparaison des modèles en validation temporelle.
+`user_cv.py` holds the reference validation (unseen users, same date);
+`compare_models.py` holds the model comparison on time-based validation.
 
-## Points clés
+## Key points
 
-- **Cible** : construite en plaçant des dates de coupure fictives dans le train ; les
-  features n'utilisent que les événements avant la coupure.
-- **Fuites évitées** : pages `Cancel` / `Cancellation Confirmation` jamais utilisées comme
-  features ; l'utilisateur `1261737` du test regroupe les événements déconnectés -> 0.
-- **Pages passerelles** : Cancel n'arrive qu'après Downgrade, Roll Advert, Settings ou
-  Thumbs Down, avec un taux de conversion qui dépend du niveau free/paid.
-- **Localisation retirée** : la ville et l'État n'apportent que du bruit.
-- **Comptes cumulés retirés** : le test a un historique plus long que le train.
-- **Seuil 0.5** (V3) : avec un modèle pondéré, c'est l'optimum de la balanced accuracy,
-  même si le test contient beaucoup plus de churners (~40 %) que le train (~5 %).
+- **Target**: built by placing synthetic cutoff dates in the training period; features
+  only use events before the cutoff.
+- **Leakage avoided**: the `Cancel` / `Cancellation Confirmation` pages are never used as
+  features; test user `1261737` groups all logged-out events -> predicted 0.
+- **Gateway pages**: Cancel only ever follows Downgrade, Roll Advert, Settings or
+  Thumbs Down, with a conversion rate that depends on the free/paid level.
+- **Location removed**: city and state only add noise.
+- **Cumulative counts removed**: test users have a longer history than training snapshots.
+- **0.5 threshold** (V3): with a class-weighted model, this is the balanced-accuracy
+  optimum, even though the test set holds far more churners (~40%) than training (~5%).
