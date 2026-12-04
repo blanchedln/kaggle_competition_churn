@@ -1,7 +1,0 @@
-pandas>=3.0
-numpy>=2.0
-pyarrow>=20
-scikit-learn>=1.9
-xgboost>=3.0
-lightgbm>=4.7
-catboost>=1.2
