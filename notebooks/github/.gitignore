@@ -1,8 +1,8 @@
-# Données Kaggle (trop lourdes pour GitHub)
+# Kaggle data (to heavy for GitHub)
 *.parquet
 example_submission.csv
 
-# Sorties générées par les scripts
+# Scripts' outputs
 output/
 catboost_info/
 __pycache__/
