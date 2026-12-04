@@ -1,4 +1,4 @@
-# Churn prediction — streaming audio
+# Churn prediction streaming audio
 
 Prédire, à la date de coupure du 20/11/2018, si un utilisateur va visiter la page
 « Cancellation Confirmation » dans les 10 jours suivants. Métrique : balanced accuracy.
