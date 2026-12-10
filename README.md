@@ -47,8 +47,13 @@ python validate.py              # optional: user-grouped validation (~10 min)
 | `train_final.py` | Trains the final model and writes the submission |
 | `validate.py` | Validation on unseen users |
 
-The code follows flake8 and pydocstyle. The data exploration is in
-`notebooks/exploration.ipynb`.
+The code follows flake8 and pydocstyle.
+
+`notebooks/exploration.ipynb` shows the main findings with charts (target,
+gateway pages, train/test differences, demographics, user types, scores).
+To rerun it, set `CHURN_DATA_DIR` and run the scripts up to
+`markov_mixture.py` first (it
+reads the user types from `notebooks/src/output/`).
 
 ## Method
 
